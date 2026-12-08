@@ -29,9 +29,13 @@
     <!-- NAV -->
     <header class="site-header">
       <nav class="nav" aria-label="Main">
-        <a href="#top" class="logo"><span class="logo-part1">code</span><span class="logo-part2">name</span><span class="logo-part3">bern</span></a>
+        <a href="#top" class="logo"
+          ><span class="logo-part1">code</span
+          ><span class="logo-part2">name</span
+          ><span class="logo-part3">bern</span></a
+        >
         <div class="nav-links">
-          <a href="#work" class="btn">Work</a>
+          <a href="#work" class="btn">Projects</a>
           <a href="#about" class="btn">About</a>
 
           <div class="dropdown">
@@ -110,7 +114,7 @@
             </p>
             <div class="hero-actions">
               <a href="#work" class="btn btn--lg btn--accent btn--shadow"
-                >See the work &darr;</a
+                >See the Projects &darr;</a
               >
               <a href="#contact" class="btn btn--lg btn--shadow">Hire me</a>
             </div>
@@ -160,13 +164,13 @@
         </div>
       </section>
 
-      <!-- WORK -->
+      <!-- Projects -->
       <section id="work" class="section">
         <div class="container section-pad">
           <div class="work-head">
             <div class="section-head">
-              <div class="tag">01 / Selected work</div>
-              <h2 class="section-title">Work</h2>
+              <div class="tag">01 / Selected projects</div>
+              <h2 class="section-title">Projects</h2>
             </div>
             <p>
               These are my projects so far. I’m a first-year BS Information
@@ -607,6 +611,72 @@
             root.classList.remove("theme-anim");
           }, 400);
         });
+      })();
+
+      /* Phone side nav: adds the menu icon and handles open / close */
+      (function () {
+        const root = document.documentElement;
+        const nav = document.querySelector(".nav");
+        const panel = document.querySelector(".nav-links");
+        if (!nav || !panel) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn menu-toggle";
+        button.setAttribute("aria-label", "Open menu");
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-controls", "navPanel");
+        button.innerHTML = "<span></span><span></span><span></span>";
+
+        const backdrop = document.createElement("div");
+        backdrop.className = "nav-backdrop";
+
+        panel.id = "navPanel";
+        nav.insertBefore(button, panel);
+        nav.appendChild(backdrop);
+        root.classList.add("has-drawer");
+
+        function setMenu(open) {
+          panel.classList.toggle("open", open);
+          backdrop.classList.toggle("open", open);
+          root.classList.toggle("menu-open", open);
+          button.setAttribute("aria-expanded", String(open));
+          button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+
+          /* keyboard and screen readers can't reach the page behind the menu */
+          document
+            .querySelectorAll("main, .site-footer")
+            .forEach(function (el) {
+              el.inert = open;
+            });
+        }
+
+        button.addEventListener("click", function () {
+          setMenu(!panel.classList.contains("open"));
+        });
+
+        backdrop.addEventListener("click", function () {
+          setMenu(false);
+        });
+
+        /* close after tapping a link, or the logo */
+        nav.addEventListener("click", function (e) {
+          if (e.target.closest("a")) setMenu(false);
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && panel.classList.contains("open")) {
+            setMenu(false);
+            button.focus();
+          }
+        });
+
+        /* reset if the screen gets wide, e.g. rotating the phone */
+        window
+          .matchMedia("(max-width: 720px)")
+          .addEventListener("change", function (e) {
+            if (!e.matches) setMenu(false);
+          });
       })();
     </script>
     <script type="module" src="main.js"></script>

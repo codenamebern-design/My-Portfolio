@@ -223,10 +223,14 @@ html.theme-anim *::after {
 
 /* ---------- 4. Header / nav ---------- */
 .site-header {
-  position: relative;
+  position: sticky;
   background: var(--surface);
   border-bottom: var(--bw) solid var(--line);
+  top: 0;
+  z-index: 1000;
+  opacity: 0.88;
 }
+
 
 .nav {
   max-width: var(--maxw);
@@ -237,6 +241,7 @@ html.theme-anim *::after {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+
 }
 
 .logo {
@@ -1041,10 +1046,11 @@ main > .section:first-child {
   min-height: 2em;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(34px, 9vw, 112px);
+  font-size: clamp(34px, 9vw, 90px);
   line-height: 0.95;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  margin: auto;
 }
 
 .contact-email {
@@ -1293,5 +1299,152 @@ main > .section:first-child {
   #stack::before,
   #stack::after {
     animation: none;
+  }
+}
+
+
+/* Phone side nav. Load this AFTER style.css */
+
+/* hidden on desktop */
+.menu-toggle,
+.nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  /* the header's 0.88 opacity would make the side panel see-through */
+  .has-drawer .site-header {
+    opacity: 1;
+  }
+
+  .has-drawer .nav {
+    position: static;
+    flex-wrap: nowrap;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  /* keep section titles from hiding under the sticky header */
+  .has-drawer [id] {
+    scroll-margin-top: 80px;
+  }
+
+  /* menu icon (stays above the panel so it can close it) */
+  .has-drawer .menu-toggle {
+    display: inline-flex;
+    position: relative;
+    z-index: 3;
+    flex-direction: column;
+    gap: 5px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+
+  .menu-toggle span {
+    width: 22px;
+    height: 3px;
+    background: currentColor;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+
+  /* dark layer behind the panel */
+  .has-drawer .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0s linear 0.25s;
+  }
+
+  .has-drawer .nav-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s;
+  }
+
+  /* the side panel */
+  .has-drawer .nav-links {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    width: min(280px, 82vw);
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 16px;
+    padding: 92px 22px 32px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border-left: var(--bw) solid var(--line);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .has-drawer .nav-links.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.25s ease;
+  }
+
+  .has-drawer .nav-links > * {
+    flex-shrink: 0;
+  }
+
+  /* "More" links are listed directly inside the panel */
+  .has-drawer .nav-links .dropdown {
+    display: block;
+    position: static;
+  }
+
+  .has-drawer .nav-links .dropdown-toggle {
+    display: none;
+  }
+
+  .has-drawer .nav-links .dropdown-menu {
+    display: flex;
+    position: static;
+    min-width: 0;
+    box-shadow: 4px 4px 0 var(--shadow);
+  }
+
+  .has-drawer .nav-links .theme-toggle {
+    align-self: flex-start;
+  }
+
+  /* stop the page scrolling while the menu is open */
+  html.menu-open {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-drawer .nav-links,
+  .has-drawer .nav-links.open,
+  .has-drawer .nav-backdrop,
+  .has-drawer .nav-backdrop.open,
+  .menu-toggle span {
+    transition: none;
   }
 }
